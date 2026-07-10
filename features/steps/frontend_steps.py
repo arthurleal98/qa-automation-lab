@@ -4,6 +4,7 @@ from behave import given, then, when
 from behave.api.pending_step import StepNotImplementedError
 from pages.home_page import HomePage
 from pages.forms_page import FormsPage
+from pages.alerts_page import AlertsPage
 from faker import Faker
 
 
@@ -20,14 +21,12 @@ def step_impl(context):
 
 
 
-@when(u'eu escolho a opção "Forms" na página inicial')
-def step_impl(context):
-    assert context.home_page.is_visible(context.home_page.FORMS_CARD), (
-        "A página de Forms não foi carregada corretamente."
+@when(u'eu escolho a opção "{option}" na página inicial')
+def step_impl(context, option):
+    assert context.home_page.element_page_is_visible(option), (
+        f"A opção '{option}' não está visível na página inicial."
     )
-    context.home_page.open_forms_page()
-
-    
+    context.home_page.open_page(option)
 
 @when(u'preencho todo o formulário com valores aleatórios')
 def step_impl(context):
@@ -78,3 +77,47 @@ def step_impl(context):
     assert context.forms_page.is_invisible(context.forms_page.TITLE_POPUP_TEXT), (
         "O pop-up não foi fechado corretamente."
     )
+
+
+
+
+
+
+@when(u'clico no botão "new Windows"')
+def step_impl(context):
+    context.alerts_page.click_button("New Window")
+    
+
+
+@then(u'certifico que uma nova janela foi aberta')
+def step_impl(context):
+
+    context.alerts_page.switch_to_window(1)
+
+    assert context.alerts_page.driver.window_handles[1] != context.alerts_page.driver.window_handles[0], (
+        "A nova janela não foi aberta corretamente."
+    )
+
+@then(u'valido a mensagem "This is a sample page" na nova janela')
+def step_impl(context):
+    assert context.alerts_page.has_a_text_in_body("This is a sample page"), (
+        "A mensagem 'This is a sample page' não foi encontrada na nova janela."
+    )
+
+
+@then(u'fecho a nova janela')
+def step_impl(context):
+
+    context.alerts_page.driver.close()
+    context.alerts_page.switch_to_window(0)
+
+    assert len(context.alerts_page.driver.window_handles) == 1, (
+        "A nova janela não foi fechada corretamente."
+    )
+
+
+@when(u'clico no link "Browser Windows"')
+def step_impl(context):
+    context.alerts_page = AlertsPage(context.driver, "https://demoqa.com")
+    context.alerts_page.open_browser_windows_link()
+    

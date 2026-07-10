@@ -1,7 +1,7 @@
 # language: pt
 @web
-Funcionalidade: Desafio Frontend Parte 02
-    Cenário: Teste de cadastro em formulário
+Funcionalidade: Forms
+    Cenário: Teste de cadastro na tela de "Forms" do site "https://demoqa.com/"
         Dado que eu acesso o site "https://demoqa.com/"
         Quando eu escolho a opção "Forms" na página inicial
         E preencho todo o formulário com valores aleatórios

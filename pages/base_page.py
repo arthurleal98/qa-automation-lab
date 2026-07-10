@@ -3,6 +3,7 @@ from urllib.parse import urljoin
 from selenium.webdriver import Keys
 from selenium.webdriver.support import expected_conditions as conditions
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.by import By
 
 
 class BasePage:
@@ -48,3 +49,10 @@ class BasePage:
 
     def is_invisible(self, locator):
         return self.wait.until(conditions.invisibility_of_element_located(locator))
+
+    def switch_to_window(self, window_index):
+        self.driver.switch_to.window(self.driver.window_handles[window_index])
+
+    def has_a_text_in_body(self, text):
+        body = self.find((By.TAG_NAME, "body"))
+        return text in body.text

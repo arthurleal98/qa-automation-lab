@@ -5,30 +5,7 @@ from pages.base_page import BasePage
 
 class HomePage(BasePage):
     HOME_BANNER = (By.CLASS_NAME, "home-banner")
-    ELEMENTS_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Elements']/ancestor::div[contains(@class, 'top-card')]",
-    )
-    FORMS_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Forms']/ancestor::div[contains(@class, 'top-card')]",
-    )
-    ALERTS_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Alerts, Frame & Windows']/ancestor::div[contains(@class, 'top-card')]",
-    )
-    WIDGETS_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Widgets']/ancestor::div[contains(@class, 'top-card')]",
-    )
-    INTERACTIONS_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Interactions']/ancestor::div[contains(@class, 'top-card')]",
-    )
-    BOOK_STORE_CARD = (
-        By.XPATH,
-        "//h5[normalize-space()='Book Store Application']/ancestor::div[contains(@class, 'top-card')]",
-    )
+    
 
     def __init__(self, driver, base_url, timeout=10):
         super().__init__(driver, base_url, timeout)
@@ -37,24 +14,41 @@ class HomePage(BasePage):
     def is_loaded(self):
         return self.is_visible(self.HOME_BANNER)
 
-    def open_elements_page(self):
-        self.click(self.ELEMENTS_CARD)
+    def open_page(self, page_name):
+        split_page_name = page_name.split(" ")
+        search_text = ''
+        if len(split_page_name) > 1:
+            # pegar o primeiro elemento e remover qualquer caractere especial, como vírgulas ou pontos
+            first_word = split_page_name[0].strip(",.")
+            search_text = first_word
+        else:
+            search_text = split_page_name[0]
 
-    def open_forms_page(self):
-        self.click(self.FORMS_CARD)
+        # clicar no link que contenha algum texto do search_text, ignorando maiúsculas e minúsculas
+        if search_text:
+            locator = (By.XPATH, f"//h5[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '{search_text.lower()}')]")
+            self.click(locator)
 
-    def open_alerts_frame_windows_page(self):
-        self.click(self.ALERTS_CARD)
+        
+            
 
-    def open_widgets_page(self):
-        self.click(self.WIDGETS_CARD)
 
-    def open_interactions_page(self):
-        self.click(self.INTERACTIONS_CARD)
+    def element_page_is_visible(self, page_name):
+        split_page_name = page_name.split(" ")
+        search_text = ''
+        if len(split_page_name) > 1:
+            # pegar o primeiro elemento e remover qualquer caractere especial, como vírgulas ou pontos
+            first_word = split_page_name[0].strip(",.")
+            search_text = first_word
+        else:
+            search_text = split_page_name[0]
 
-    def open_book_store_page(self):
-        self.click(self.BOOK_STORE_CARD)
-
+        # verificar se o link que contenha algum texto do search_text está visível, ignorando maiúsculas e minúsculas
+        if search_text:
+            locator = (By.XPATH, f"//h5[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '{search_text.lower()}')]")
+            return self.is_visible(locator)
+        return False
+        
     def elements_card_is_visible(self):
         # Aguardar até que o card de "Elements" esteja visível
         return self.is_visible(self.ELEMENTS_CARD)
