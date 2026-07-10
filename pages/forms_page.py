@@ -119,3 +119,5 @@ class FormsPage(BasePage):
 
     def get_title_popup(self):
         return self.text_of(self.TITLE_POPUP_TEXT)
+    
+    

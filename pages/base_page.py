@@ -56,3 +56,7 @@ class BasePage:
     def has_a_text_in_body(self, text):
         body = self.find((By.TAG_NAME, "body"))
         return text in body.text
+    
+
+    def button_click_by_text(self, text):
+        self.click((By.XPATH,f'//button[normalize-space()="{text}"]'))

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from behave import given, then, when
-from behave.api.pending_step import StepNotImplementedError
+from pages.elements_page import ElementsPage
 from pages.home_page import HomePage
 from pages.forms_page import FormsPage
 from pages.alerts_page import AlertsPage
@@ -9,6 +9,27 @@ from faker import Faker
 
 
 fake = Faker()
+
+
+def generate_record():
+    return {
+        "first_name": fake.first_name(),
+        "last_name": fake.last_name(),
+        "email": fake.unique.email(),
+        "age": fake.random_int(min=18, max=65),
+        "salary": fake.random_int(min=1_500, max=25_000),
+        "department": fake.job(),
+    }
+
+
+def fill_record_form(elements_page, record):
+    elements_page.fill_first_name(record["first_name"])
+    elements_page.fill_last_name(record["last_name"])
+    elements_page.fill_email(record["email"])
+    elements_page.fill_age(record["age"])
+    elements_page.fill_salary(record["salary"])
+    elements_page.fill_department(record["department"])
+    elements_page.submit_registration()
 
 @given(u'que eu acesso o site "https://demoqa.com/"')
 def step_impl(context):
@@ -121,3 +142,89 @@ def step_impl(context):
     context.alerts_page = AlertsPage(context.driver, "https://demoqa.com")
     context.alerts_page.open_browser_windows_link()
     
+
+@when(u'clico no link "Web Tables"')
+def step_impl(context):
+    context.elements_page = ElementsPage(context.driver, "https://demoqa.com")
+    context.elements_page.open_web_tables_link()
+    
+
+
+
+@when(u'crio um novo registro')
+def step_impl(context):
+    context.elements_page.button_click_by_text("Add")
+    context.new_record = generate_record()
+    fill_record_form(context.elements_page, context.new_record)
+
+
+@when(u'crio {quantity:d} novos registros')
+def step_impl(context, quantity):
+    context.created_records = []
+    context.elements_page.set_rows_per_page(20)
+
+    for _ in range(quantity):
+        context.elements_page.button_click_by_text("Add")
+        record = generate_record()
+        fill_record_form(context.elements_page, record)
+        context.created_records.append(record)
+
+@when(u'edito o registro criado')
+def step_impl(context):
+    context.original_record = context.new_record.copy()
+    context.elements_page.click_edit_by_email(context.original_record["email"])
+
+    context.new_record = {
+        "first_name": fake.first_name(),
+        "last_name": fake.last_name(),
+        "email": fake.email(),
+        "age": fake.random_int(min=18, max=65),
+        "salary": fake.random_int(min=1_500, max=25_000),
+        "department": fake.job(),
+    }
+
+    context.elements_page.fill_first_name(context.new_record["first_name"])
+    context.elements_page.fill_last_name(context.new_record["last_name"])
+    context.elements_page.fill_email(context.new_record["email"])
+    context.elements_page.fill_age(context.new_record["age"])
+    context.elements_page.fill_salary(context.new_record["salary"])
+    context.elements_page.fill_department(context.new_record["department"])
+    context.elements_page.submit_registration()
+    context.elements_page.clear_search()
+
+@then(u'deleto o novo registro')
+def step_impl(context):
+    context.deleted_record = context.new_record.copy()
+    context.elements_page.click_delete_by_email(context.deleted_record["email"])
+
+
+@then(u'verifico se o elemento foi excluido com sucesso')
+def step_impl(context):
+    deleted_email = context.deleted_record["email"]
+    assert context.elements_page.is_record_deleted(deleted_email), (
+        f'O registro com o e-mail {deleted_email!r} não foi excluído.'
+    )
+
+
+@then(u'deleto todos os registros criados')
+def step_impl(context):
+    context.deleted_records = []
+
+    for record in context.created_records:
+        if context.elements_page.is_record_present(record["email"]):
+            context.elements_page.click_delete_visible_record_by_email(
+                record["email"]
+            )
+
+        assert context.elements_page.is_record_deleted(record["email"]), (
+            f'O registro com o e-mail {record["email"]!r} não foi excluído.'
+        )
+        context.deleted_records.append(record)
+
+
+@then(u'verifico se todos os registros foram excluidos com sucesso')
+def step_impl(context):
+    assert len(context.deleted_records) == len(context.created_records), (
+        f'Foram criados {len(context.created_records)} registros, mas apenas '
+        f'{len(context.deleted_records)} foram excluídos.'
+    )
