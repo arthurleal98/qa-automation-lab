@@ -82,18 +82,51 @@ Para apenas validar o reconhecimento das features e dos steps, sem chamar a API:
 behave --dry-run
 ```
 
+## Configuração dos testes web
+
+Os cenários identificados com a tag `@web` iniciam o Selenium automaticamente. As configurações padrão ficam no arquivo `behave.ini`:
+
+```ini
+[behave.userdata]
+base_url = https://demoqa.com
+browser = chrome
+headless = false
+timeout = 10
+page_load_timeout = 30
+```
+
+É possível sobrescrever as opções sem alterar o arquivo. Para executar com o Edge em modo headless:
+
+```bash
+behave -D browser=edge -D headless=true
+```
+
+Os navegadores aceitos são `chrome`, `edge` e `firefox`. O Selenium Manager localiza ou instala o driver compatível automaticamente. É necessário ter o navegador escolhido instalado.
+
+Quando um cenário web falha, uma captura de tela é salva em `reports/screenshots/`. Esse diretório é ignorado pelo Git.
+
+Os Page Objects ficam em `pages/`, fora de `features/`, para separar a interação com as páginas da descrição dos cenários e das definições de steps.
+
 ## Estrutura do projeto
 
 ```text
 qa-automation-lab/
+|-- config/
+|   |-- settings.py
+|   `-- webdriver_factory.py
 |-- features/
+|   |-- environment.py
 |   |-- desafio_api_parte01.feature
+|   |-- desafio_frontend_parte02.feature
 |   `-- steps/
 |       |-- api_steps.py
 |       `-- api.py
+|-- pages/
+|   `-- base_page.py
 |-- resources/
 |   `-- upload.txt
 |-- .gitignore
+|-- behave.ini
 |-- README.md
 `-- requirements.txt
 ```
